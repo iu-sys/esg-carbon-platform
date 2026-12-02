@@ -1,8 +1,14 @@
-# ESG 碳盤查工作台
+# 碳盤查作業平台
 
 ESG 永續課程期末成果，第3項「建構碳盤查作業平台」。以AI資料中心作為虛構示範情境。
 
 網站： https://iu-sys.github.io/esg-carbon-platform/
+
+## 介面更新
+
+依 [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 的 Minimalism & Swiss Style 與可及性建議重整：以總量、範疇清冊、待補工作與最近活動呈現。配色採白底與藍灰、圖示使用行內SVG；`ui-refinement.css` 為介面樣式層，沿用原本計算核心與資料格式。沒有外部字型、圖示或框架依賴。
+
+導覽支援 `#overview`、`#records`、`#actions`、`#settings`、`#research`、`#method` 直達與瀏覽器返回。詳細介面決策見 `docs/ui-design.md`。
 
 ## 已實作功能
 
