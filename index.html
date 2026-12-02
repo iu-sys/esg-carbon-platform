@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ESG永續課堂作業：AI資料中心供應鏈研究與碳盤查資料管理展示。"><title>ESG 碳盤查工作台</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="shell">
+  <aside class="sidebar"><div class="brand"><span class="brand-mark">E</span><div>ESG 工作台<small>供應鏈與碳盤查</small></div></div><div class="nav-label">工作空間</div><nav id="navigation" aria-label="主要導覽"></nav><div class="sidebar-bottom"><span class="local-dot"></span>瀏覽器本機儲存<small>ESG 永續期末成果<br>2026 年 12 月版</small></div></aside>
+  <main><header class="topbar"><div id="breadcrumb">盤查總覽</div><div class="toolbar"><button class="button quiet" id="backup">下載備份</button><button class="button quiet" id="restore">匯入備份</button><input type="file" id="import-file" accept="application/json,.json" hidden><button class="button primary" id="add-record">新增活動數據</button></div></header>
+  <div id="storage-alert" class="notice error" hidden></div><div id="demo-banner" class="demo-banner" hidden><strong>課堂示範資料</strong><span>組織、活動數據及非電力係數皆為虛構示範，與五家公司實績無關。</span><button class="text-button" id="start-blank">建立空白盤查</button></div>
+  <div id="content" class="content" tabindex="-1"></div><footer class="footer">本平台彙總已輸入資料，不代表完整組織盤查或查證完成。請定期下載備份。</footer></main>
+</div>
+<dialog id="editor"><form id="editor-form"><div class="dialog-header"><h2 id="editor-title"></h2><button type="button" class="icon-button" id="close-editor" aria-label="關閉">×</button></div><div id="editor-fields" class="form-grid"></div><p id="form-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button quiet" id="cancel-editor">取消</button><button class="button primary" type="submit">儲存</button></div></form></dialog>
+<dialog id="detail"><div class="dialog-header"><h2 id="detail-title"></h2><button class="icon-button" id="close-detail" aria-label="關閉">×</button></div><div id="detail-content"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title">確認資料變更</h2><p id="confirm-message"></p><div class="dialog-actions"><button type="button" class="button" id="confirm-no">取消</button><button type="button" class="button primary" id="confirm-yes">確認</button></div></dialog>
+<script src="core.js"></script><script src="research.js"></script><script src="app.js"></script>
+</body></html>
