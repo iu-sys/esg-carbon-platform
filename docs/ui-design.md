@@ -1,11 +1,13 @@
-# 碳盤查介面改版
+# 全站視覺設計
 
-使用者要求：降低制式AI網站感，採用 nextlevelbuilder/ui-ux-pro-max-skill 改善網站；新專案與成果存放D槽同類資料夾。延用先前授權直接完成與發布的方式。
+使用者指定以 Balenciaga（巴黎世家）及 CHANEL 的品牌網頁手法重作整體風格。原始參考：https://www.balenciaga.com/en-us 、https://www.chanel.com/us/ （2026-12-03 檢視）。
 
-方向：實際盤查工作用的清冊介面。白底、深藍灰文字、細格線、少量藍色操作與琥珀待辦，避免大片綠色、重複卡片和裝飾文案。左側細導覽；總覽先看年度、組織與計算總量，再看三範疇、待補工作與最近活動。大數字與表格使用等寬數字。所有圖示為一致的行內SVG，離線可用。
+CARBON 為原創平台字標。採用置中字標、水平細線導覽、滿版真實建築攝影、黑白對比與段落留白；沒有使用參考品牌商標、商品圖或文案。各功能頁使用一致字級與平面表格，改善事項以編號列呈現，係數、方法、研究與對話框同步重製。舊 sidebar 與覆蓋樣式層已移除。
 
-技能依據：已檢索Minimalism & Swiss Style、keyboard focus modal。自動搜尋的行銷頁模式不適合盤查工具，不採用Hero/CTA模式；根據工作流程自行編排。採用可讀對比、focus ring、明確標籤、響應式與reduced-motion規則。繁中使用系統字型，保留離線支援。
+技能：UI/UX Pro Max 的整體搜尋最初傳回 Liquid Glass，與使用者指定參考不符，未採用；改以明確 style domain 查詢 Minimalism & Swiss Style，採用黑白、0圓角、細格線、可見焦點與 200ms 操作回饋。實際編排以使用者參考為準。
 
-限制：core.js、localStorage key、schema與係數數值保持不變。所有新增、修改、刪除、備份、還原、CSV、列印、係數版本、改善與研究來源功能繼續可用。未計算的資料仍不得當0。示範資料屬性持續明示。
+動態：照片縮放 4 秒一次、首頁文字 0.9 秒一次、頁面標題 0.45 秒、對話框 0.23 秒；僅 transform/opacity，不播放數字計數。prefers-reduced-motion: reduce 全部停用。導航底線 0.22 秒。
 
-驗收：14項核心測試、桌面/375px/768px版面、活動數據新增與計算、雜湊導覽與返回、備份還原、對話框鍵盤、console與頁面溢位。發布GitHub Pages後檢查線上，打包平台專用ZIP。
+可用性：手機六個導覽分成兩行，各44px高；寬表格在標記為 region 且可鍵盤聚焦的容器內捲動；手機表單單欄與16px輸入文字；原生 dialog、明確 label、可見focus ring。CSS使用黑白與文字狀態，不以顏色單獨表意。攝影為裝飾背景，資料另以文字提供；攝影署名在頁尾及 assets/README.md。
+
+資料契約：core.js、schema:1、localStorage key esg-course-carbon-v1 不變，既有數據維持相容。未計算不得當0；示範資料明示；本機覆核非第三方查證。

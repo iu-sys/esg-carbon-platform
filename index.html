@@ -1,16 +1,28 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ESG永續課堂作業：AI資料中心供應鏈研究與碳盤查資料管理展示。"><title>碳盤查作業平台</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refinement.css?v=20261202"></head>
+<html lang="zh-Hant">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="碳盤查作業平台：管理活動數據、排放係數與改善事項，保留每一筆計算的依據。"><meta name="theme-color" content="#111111"><title>CARBON — 碳盤查作業平台</title><link rel="stylesheet" href="styles.css?v=20261203"></head>
 <body>
 <a class="skip-link" href="#content">跳至主要內容</a>
 <div class="shell">
-  <aside class="sidebar"><div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 25V15h5v10M14 25V7h5v18M23 25V11h5v14M4 28h25" stroke="currentColor" stroke-width="2"/></svg><div>碳盤查<small>作業管理平台</small></div></div><nav id="navigation" aria-label="主要導覽"></nav><div class="sidebar-bottom"><strong>資料儲存於此瀏覽器</strong><p>離開前下載備份，<br>換裝置後再匯入。</p><small>ESG 永續 · 課堂專題</small></div></aside>
-  <main><header class="topbar"><div class="context"><span class="context-caption">盤查作業</span><span class="context-divider" aria-hidden="true">/</span><span id="breadcrumb">盤查總覽</span></div><div class="toolbar"><button class="button quiet" id="backup">下載備份</button><button class="button quiet" id="restore">匯入備份</button><input type="file" id="import-file" accept="application/json,.json" hidden><button class="button primary" id="add-record"><span aria-hidden="true">＋</span> 新增活動數據</button></div></header>
-  <div id="storage-alert" class="notice error" hidden></div><div id="demo-banner" class="demo-banner" hidden><strong class="demo-label">示範模式</strong><span>活動數據與非電力係數為虛構，與公司實績無關。</span><button class="text-button" id="start-blank">建立空白盤查</button></div>
-  <div id="content" class="content" tabindex="-1"></div><footer class="footer"><span>課堂展示版 · 彙總已輸入的盤查資料</span><span>本機覆核標記不代表第三方查證</span></footer></main>
+<header class="site-header">
+<div class="announcement"><span>ESG 永續 · 課堂專題</span><span>資料保存在目前瀏覽器</span></div>
+<div class="masthead">
+<div class="context"><span>盤查作業</span><span aria-hidden="true"> / </span><span id="breadcrumb">盤查總覽</span></div>
+<button class="wordmark" data-view="overview" aria-label="CARBON 碳盤查，返回總覽">CARBON<small>碳盤查作業平台</small></button>
+<div class="toolbar"><button class="text-button" id="backup">下載備份</button><button class="text-button" id="restore">匯入備份</button><input type="file" id="import-file" accept="application/json,.json" hidden><button class="button primary" id="add-record">新增數據 <span aria-hidden="true">＋</span></button></div>
+</div>
+<nav id="navigation" aria-label="主要導覽"></nav>
+</header>
+<main>
+<div id="storage-alert" class="notice error" hidden></div>
+<div id="demo-banner" class="demo-banner" hidden><strong>示範資料</strong><span>活動數據及非電力係數為虛構。</span><button class="text-button" id="start-blank">建立空白盤查 <span aria-hidden="true">↗</span></button></div>
+<div id="content" class="content" tabindex="-1"></div>
+</main>
+<footer class="footer"><div class="footer-top"><div class="footer-brand">CARBON<small>碳盤查作業平台</small></div><div><p>資料留有依據，改善持續追蹤。</p><button class="text-button" data-view="method">計算方法與來源 <span aria-hidden="true">↗</span></button></div></div><div class="footer-bottom"><span>課堂展示版 · 本機覆核標記不代表第三方查證</span><span>攝影 <a href="https://unsplash.com/photos/white-concrete-building-jkNrjZ5w-Nk" target="_blank" rel="noopener noreferrer">Joel Filipe / Unsplash</a></span></div></footer>
 </div>
 <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form"><div class="dialog-header"><h2 id="editor-title"></h2><button type="button" class="icon-button" id="close-editor" aria-label="關閉">×</button></div><div id="editor-fields" class="form-grid"></div><p id="form-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button quiet" id="cancel-editor">取消</button><button class="button primary" type="submit">儲存</button></div></form></dialog>
 <dialog id="detail"><div class="dialog-header"><h2 id="detail-title"></h2><button class="icon-button" id="close-detail" aria-label="關閉">×</button></div><div id="detail-content"></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title">確認資料變更</h2><p id="confirm-message"></p><div class="dialog-actions"><button type="button" class="button" id="confirm-no">取消</button><button type="button" class="button primary" id="confirm-yes">確認</button></div></dialog>
-<script src="core.js"></script><script src="research.js"></script><script src="app.js?v=20261202"></script>
+<script src="core.js"></script><script src="research.js"></script><script src="app.js?v=20261203"></script>
 </body></html>

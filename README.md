@@ -6,9 +6,11 @@ ESG 永續課程期末成果，第3項「建構碳盤查作業平台」。以AI�
 
 ## 介面更新
 
-依 [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 的 Minimalism & Swiss Style 與可及性建議重整：以總量、範疇清冊、待補工作與最近活動呈現。配色採白底與藍灰、圖示使用行內SVG；`ui-refinement.css` 為介面樣式層，沿用原本計算核心與資料格式。沒有外部字型、圖示或框架依賴。
+2026-12-03 全站重新設計。參考 [CHANEL](https://www.chanel.com/us/) 與 [Balenciaga](https://www.balenciaga.com/en-us) 官網的攝影主導、置中字標、水平導覽、黑白留白和細線手法，建立原創 CARBON 介面。首頁以真實建築攝影呈現年度總量，其後為三範疇、品質缺口、最近活動和組織邊界；其餘五頁與表單同步重製。有限次照片進場、頁面與對話框過場支援 reduced-motion，沒有持續播放動畫。
 
-導覽支援 `#overview`、`#records`、`#actions`、`#settings`、`#research`、`#method` 直達與瀏覽器返回。詳細介面決策見 `docs/ui-design.md`。
+採用 [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 的 Minimalism & Swiss Style 與可及性建議。`styles.css` 是唯一樣式來源；已移除舊的 ui-refinement.css 覆蓋層。系統字型，無外部框架或執行時 CDN 依賴。攝影資產已存於 assets，來源與授權見 assets/README.md。
+
+導覽支援 `#overview`、`#records`、`#actions`、`#settings`、`#research`、`#method` 直達與瀏覽器返回。詳細決策見 docs/ui-design.md。舊 localStorage key 與資料 schema 保留。
 
 ## 已實作功能
 
@@ -52,6 +54,6 @@ Settings → Pages → Deploy from a branch → main → /(root)。`.nojekyll`�
 
 股權比例及供應商分攤須先自行計算，再輸入已分攤活動量。已覆核僅是本機工作標記。範疇三只彙總已輸入類別，其他類別仍待評估。
 
-供應鏈比較是研究者自訂0至2分公開揭露編碼，並非官方ESG評等。公司研究查閱截止2026-12-01；平台驗證日期2026-12-02。
+供應鏈比較是研究者自訂0至2分公開揭露編碼，並非官方ESG評等。公司研究查閱截止2026-12-01；平台驗證日期2026-12-03。
 
 預載電力係數來源：[經濟部114年度電力排碳係數公告](https://www.moea.gov.tw/Mns/Populace/news/News.aspx?kind=1&menu_id=40&news_id=122891)。其餘預載係數為課堂人工示範，不可直接用於正式盤查。方法與公司官方來源保留在平台內。
