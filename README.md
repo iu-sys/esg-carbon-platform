@@ -10,7 +10,15 @@ ESG 永續課程期末成果，第3項「建構碳盤查作業平台」。以AI�
 
 採用 [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 的 Minimalism & Swiss Style 與可及性建議。`styles.css` 是唯一樣式來源；已移除舊的 ui-refinement.css 覆蓋層。系統字型，無外部框架或執行時 CDN 依賴。攝影資產已存於 assets，來源與授權見 assets/README.md。
 
-導覽支援 `#overview`、`#records`、`#actions`、`#settings`、`#research`、`#method` 直達與瀏覽器返回。詳細決策見 docs/ui-design.md。舊 localStorage key 與資料 schema 保留。
+導覽支援 `#overview`、`#records`、`#actions`、`#settings`、`#research`、`#method`、`#report` 直達與瀏覽器返回。詳細決策見 docs/ui-design.md。舊 localStorage key 與資料 schema 保留。
+
+## 課堂審查改善（2026-12-03）
+
+選題聚焦三擇一中的第3項。模擬教師審查與對照表見 [docs/course-review.md](docs/course-review.md)，不代表老師正式評分。
+
+新增排放源辨識與納入／排除理由、單筆計算明細、資料品質篩選、缺口轉改善事項，以及可下載／列印的完整HTML成果報告。主流程為設定邊界→辨識來源→輸入活動→檢核→改善→成果輸出。「方法與導覽」附5分鐘展示路線，五家公司研究保留為延伸閱讀。
+
+23項辨識是組織場址的教學檢核表，非完整設備清冊或完整率。組織、年度、地區、控制法或場址變更後，原判斷會顯示待重新評估，原理由仍保留。舊schema1與localStorage key不變；舊備份可讀，不會自動猜測排放源類型或補造評估。
 
 ## 已實作功能
 
@@ -39,7 +47,7 @@ ESG 永續課程期末成果，第3項「建構碳盤查作業平台」。以AI�
 
 ```sh
 node preview.cjs
-node --test tests/core.test.cjs
+node --test tests/core.test.cjs tests/report.test.cjs
 ```
 
 預覽：http://127.0.0.1:4173/ 。也可直接開啟index.html，但file://的儲存支援依瀏覽器設定而異。

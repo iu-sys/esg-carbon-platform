@@ -2,6 +2,8 @@
   'use strict';
   const UNITS={kWh:['energy',1],MWh:['energy',1000],L:['volumeL',1],m3:['volumeM3',1],kg:['mass',1],t:['mass',1000],km:['distance',1],piece:['piece',1],TWD:['currency',1],kgCO2e:['emissions',1]};
   const SCOPES=['1','2','3'],QUALITIES=['actual','estimated','demo'],STATUSES=['draft','submitted','reviewed'];
+  const SOURCE_TYPES={'1':['fixed','mobile','process','fugitive'],'2':['electricity','steam','heat','cooling']};
+  const SCREENING_IDS=[...SOURCE_TYPES['1'].map(x=>'s1-'+x),...SOURCE_TYPES['2'].map(x=>'s2-'+x),...Array.from({length:15},(_,i)=>'s3-'+(i+1))];
   const finite=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
   const nonempty=x=>typeof x==='string'&&x.trim().length>0;
   function calculateRecord(r,factors,project){
@@ -58,7 +60,7 @@
     if(!p||!nonempty(p.organization)||!Number.isInteger(p.year)||p.year<2000||p.year>2100||!['TW','US','GLOBAL'].includes(p.region)||!['operational','financial','equity'].includes(p.boundary)||!Array.isArray(p.facilities)||!p.facilities.length||p.facilities.length>100||p.facilities.some(v=>!nonempty(v)||v.length>150))return fail('組織、年度或場址資料無效');
     if(!Array.isArray(x.factors)||!Array.isArray(x.records)||!Array.isArray(x.actions)||x.factors.length>500||x.records.length>10000||x.actions.length>2000)return fail('資料清單格式或筆數無效');
     const factorFields=['id','name','value','unit','year','region','scope','source','version','kind'];
-    const recordFields=['id','facility','scope','category','date','quantity','unit','factorId','evidence','quality','status','supplier','allocationNote','notes'];
+    const recordFields=['id','facility','scope','sourceType','category','date','quantity','unit','factorId','evidence','quality','status','supplier','allocationNote','notes'];
     const actionFields=['id','title','supplier','owner','due','status','notes'];
     const pick=(obj,fields)=>Object.fromEntries(fields.filter(k=>Object.hasOwn(obj,k)).map(k=>[k,obj[k]]));
     for(const list of [x.factors,x.records,x.actions]){
@@ -67,8 +69,18 @@
     }
     for(const f of x.factors)if(!nonempty(f.name)||!finite(f.value)||!UNITS[f.unit]||!SCOPES.includes(f.scope)||!Number.isInteger(f.year)||!nonempty(f.region)||!nonempty(f.source)||!nonempty(f.version)||!['official','custom','demo'].includes(f.kind))return fail('係數資料格式無效');
     for(const r of x.records)if(!SCOPES.includes(r.scope)||!(finite(r.quantity)||r.quantity==='')||!QUALITIES.includes(r.quality)||!STATUSES.includes(r.status)||!UNITS[r.unit]||!nonempty(r.date))return fail('活動資料格式無效');
+    for(const r of x.records)if(r.sourceType!==undefined&&r.sourceType!==''&&!(SOURCE_TYPES[r.scope]||[]).includes(r.sourceType))return fail('排放源類型與範疇不符');
     for(const a of x.actions)if(!nonempty(a.title)||!['open','progress','done'].includes(a.status)||typeof a.owner!=='string')return fail('改善事項格式無效');
-    const data={schema:1,project:{organization:p.organization.slice(0,150),year:p.year,region:p.region,boundary:p.boundary,facilities:[...p.facilities]},factors:x.factors.map(f=>pick(f,factorFields)),records:x.records.map(r=>pick(r,recordFields)),actions:x.actions.map(a=>pick(a,actionFields)),log:Array.isArray(x.log)?x.log.slice(-500).filter(l=>l&&typeof l.time==='string'&&typeof l.message==='string').map(l=>({time:l.time.slice(0,40),message:l.message.slice(0,400)})):[]};
+    const disclosureFields=['purpose','boundaryNotes','periodNotes'];
+    for(const k of disclosureFields)if(p[k]!==undefined&&(typeof p[k]!=='string'||p[k].length>5000))return fail('盤查說明格式或長度無效');
+    const screening=x.screening===undefined?[]:x.screening;
+    if(!Array.isArray(screening)||screening.length>23)return fail('排放源辨識清單無效');
+    const screeningIds=new Set();
+    for(const item of screening){
+      if(!item||!SCREENING_IDS.includes(item.id)||screeningIds.has(item.id)||!['unassessed','included','excluded'].includes(item.status)||typeof item.reason!=='string'||item.reason.length>5000||typeof item.context!=='string'||item.context.length>20000||(item.status!=='unassessed'&&!nonempty(item.reason)))return fail('排放源辨識狀態、依據或編號無效');
+      screeningIds.add(item.id);
+    }
+    const data={schema:1,project:{organization:p.organization.slice(0,150),year:p.year,region:p.region,boundary:p.boundary,facilities:[...p.facilities],...Object.fromEntries(disclosureFields.map(k=>[k,p[k]||'']))},factors:x.factors.map(f=>pick(f,factorFields)),records:x.records.map(r=>pick(r,recordFields)),actions:x.actions.map(a=>pick(a,actionFields)),screening:screening.map(item=>pick(item,['id','status','reason','context'])),log:Array.isArray(x.log)?x.log.slice(-500).filter(l=>l&&typeof l.time==='string'&&typeof l.message==='string').map(l=>({time:l.time.slice(0,40),message:l.message.slice(0,400)})):[]};
     return {ok:true,data};
   }
   function toCSV(rows){
@@ -77,7 +89,7 @@
       return '"'+s.replaceAll('"','""')+'"';
     }).join(',')).join('\r\n');
   }
-  const api={calculateRecord,summarize,validateImport,toCSV,UNITS};
+  const api={calculateRecord,summarize,validateImport,toCSV,UNITS,SOURCE_TYPES,SCREENING_IDS};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.CarbonCore=api;
 })(globalThis);

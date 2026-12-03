@@ -1,0 +1,56 @@
+(function(root){
+'use strict';
+const C=typeof module!=='undefined'&&module.exports?require('./core.js'):root.CarbonCore;
+const categories=['購買的商品和服務','資本財','燃料與能源相關活動','上游運輸與配送','營運產生廢棄物','商務旅行','員工通勤','上游租賃資產','下游運輸與配送','售出產品加工','售出產品使用','售出產品最終處理','下游租賃資產','加盟','投資'];
+const sourceNames={fixed:'固定燃燒',mobile:'移動燃燒',process:'製程排放',fugitive:'逸散排放',electricity:'外購電力',steam:'外購蒸汽',heat:'外購熱能',cooling:'外購冷能'};
+const CATALOG=[...Object.entries(C.SOURCE_TYPES).flatMap(([scope,list])=>list.map(type=>({id:'s'+scope+'-'+type,scope,type,name:sourceNames[type]}))),...categories.map((name,i)=>({id:'s3-'+(i+1),scope:'3',category:String(i+1),name:(i+1)+'. '+name}))];
+const contextKey=p=>JSON.stringify([p.organization,p.year,p.region,p.boundary,[...p.facilities].sort()]);
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=3)=>Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:12});
+const boundary=b=>({operational:'營運控制法',financial:'財務控制法',equity:'股權比例法（輸入已分攤活動量）'}[b]||b);
+const scope=s=>'範疇'+({'1':'一','2':'二','3':'三'}[s]||s);
+const statusText={unassessed:'待評估',included:'納入盤查',excluded:'不適用或排除'};
+function safeLink(url,label){try{const u=new URL(url);if(!['https:','http:'].includes(u.protocol))throw 0;return `<a href="${escape(u.href)}" target="_blank" rel="noopener noreferrer">${escape(label||url)}</a>`;}catch{return escape(label||url);}}
+function sourceOptions(s){return (C.SOURCE_TYPES[s]||[]).map(v=>[v,sourceNames[v]]);}
+function sourceName(r){return r.scope==='3'?categories[Number(r.category)-1]||'待辨識':sourceNames[r.sourceType]||'待辨識排放源';}
+function buildReview(state){
+ const summary=C.summarize(state.records,state.factors,state.project),context=contextKey(state.project);
+ const screening=CATALOG.map(item=>{const old=(state.screening||[]).find(x=>x.id===item.id),stale=!!old&&old.context!==context;const status=!old||stale?'unassessed':old.status;
+  const count=state.records.filter(r=>r.scope===item.scope&&(item.scope==='3'?r.category===item.category:r.sourceType===item.type)).length;
+  return {...item,status,stale,reason:old?.reason||'',count};});
+ const unassessedCount=screening.filter(x=>x.status==='unassessed').length,conflictCount=screening.filter(x=>x.status==='excluded'&&x.count>0).length,unclassifiedCount=state.records.filter(r=>r.scope!=='3'&&!(C.SOURCE_TYPES[r.scope]||[]).includes(r.sourceType)).length;
+ const qualityCounts={actual:0,estimated:0,demo:0};state.records.forEach(r=>qualityCounts[r.quality]++);
+ const findings=[];const add=(code,label,count,target='records',filter='')=>{if(count)findings.push({code,label,count,target,filter});};
+ add('no-records','尚無活動資料，不能將空白清冊解讀為零排放',state.records.length?0:1);
+ add('invalid','紀錄尚未有效計算',summary.invalidCount,'records','invalid');
+ add('evidence','紀錄尚缺佐證編號或來源文字',state.records.filter(r=>!(typeof r.evidence==='string'&&r.evidence.trim())).length,'records','pending');
+ add('review','紀錄尚未標記覆核',state.records.filter(r=>r.status!=='reviewed').length,'records','pending');
+ add('duplicate','紀錄有疑似重複憑證，請人工確認',summary.duplicateCount,'records','duplicates');
+ add('unclassified','紀錄尚未辨識排放源類型',unclassifiedCount,'records','unclassified');
+ add('screening','排放源項目仍待評估或重新評估',unassessedCount,'settings');
+ add('scope-conflict','排除項目仍有活動紀錄，請釐清範圍',conflictCount,'settings');
+ add('included-empty','已納入項目尚未建立活動紀錄',screening.filter(x=>x.status==='included'&&!x.count).length,'settings');
+ add('disclosures','盤查目的、邊界或資料期間說明尚未補齊',['purpose','boundaryNotes','periodNotes'].filter(k=>!state.project[k]?.trim()).length,'settings');
+ const usedIds=new Set(state.records.map(x=>x.factorId)),usedFactors=state.factors.filter(f=>usedIds.has(f.id));
+ return {summary,screening,unassessedCount,conflictCount,unclassifiedCount,qualityCounts,findings,usedFactors,months:[...new Set(state.records.map(r=>r.date))].sort()};
+}
+function formula(x){if(!x.valid)return '原始活動量：'+(x.record.quantity===''?'待補活動量':num(x.record.quantity))+' '+x.record.unit+'；未計算：'+x.issues.join('；');const r=x.record,f=x.factor;return `${num(r.quantity)} ${r.unit} → ${num(x.normalizedQuantity)} ${f.unit} × ${num(f.value)} kgCO₂e/${f.unit} ÷ 1,000 = ${fmt(x.tonnes)} tCO₂e`;}
+function renderReport(state){
+ const r=buildReview(state),s=r.summary,p=state.project;
+ const rows=s.evaluated.map(x=>`<tr><td>${escape(x.record.date)}<br>${escape(x.record.facility)}<br><small>ID：${escape(x.record.id)}</small><br>${scope(x.record.scope)} / ${escape(sourceName(x.record))}</td><td>${escape(formula(x))}<br><small>${escape(x.factor?.name||'未指定係數')} · ${escape(x.factor?.version||'無版本')}</small></td><td>${escape(x.record.evidence||'待補佐證')}<br>${x.record.scope==='3'?`供應商：${escape(x.record.supplier||'待補')}<br>分攤依據：${escape(x.record.allocationNote||'待補')}<br>`:''}備註：${escape(x.record.notes||'無')}<br>${{actual:'實際值',estimated:'估算值',demo:'示範值'}[x.record.quality]} / ${{draft:'草稿',submitted:'待覆核',reviewed:'已覆核（本機）'}[x.record.status]}<br>${escape(x.flags.join('；'))}</td></tr>`).join('');
+ return `<article class="inventory-report"><header><p class="eyebrow">CARBON / INVENTORY STATEMENT</p><h2>${escape(p.organization)} · ${p.year} 盤查成果</h2><p>已輸入資料合計：<strong>${fmt(s.total)} tCO₂e</strong>。${state.records.length?'以下僅反映目前清冊，不構成完整年度盤查聲明。':'尚無活動資料；合計為空白清冊的計算結果，不能解讀為零排放。'}</p><p class="report-disclaimer">${s.demoCount?'含 '+s.demoCount+' 筆示範活動或示範係數，不能作為實際排放實績。':'資料性質由輸入者標記，平台未查驗原始憑證。'} 本機覆核非第三方查證。</p></header>
+ <section><h3>一、目的、邊界與資料期間</h3><dl class="report-facts"><dt>盤查目的</dt><dd>${escape(p.purpose||'待補充')}</dd><dt>組織邊界</dt><dd>${escape(boundary(p.boundary))} / ${escape(p.region)}</dd><dt>納入場址</dt><dd>${p.facilities.map(escape).join('、')}</dd><dt>邊界與排除說明</dt><dd>${escape(p.boundaryNotes||'待補充；排除項目另列於排放源辨識表')}</dd><dt>資料期間說明</dt><dd>${escape(p.periodNotes||'待補充；紀錄月份不等於已涵蓋全年')}</dd><dt>已輸入紀錄月份</dt><dd>${r.months.map(escape).join('、')||'尚無紀錄'}</dd></dl></section>
+ <section><h3>二、排放結果與資料性質</h3><div class="table-wrap"><table><thead><tr><th>範疇</th><th>已計算 tCO₂e</th><th>說明</th></tr></thead><tbody>${['1','2','3'].map(id=>`<tr><td>${scope(id)}</td><td>${fmt(s.byScope[id])}</td><td>${{'1':'擁有或控制排放源的直接排放','2':'消費之外購電力、蒸汽、熱能及冷能所對應發電或產能排放','3':'其他價值鏈間接排放，僅含已輸入類別'}[id]}</td></tr>`).join('')}</tbody></table></div><p>活動紀錄 ${state.records.length} 筆；實際值 ${r.qualityCounts.actual}、估算值 ${r.qualityCounts.estimated}、示範值 ${r.qualityCounts.demo}。可計算 ${s.evaluated.filter(x=>x.valid).length} 筆；未計算 ${s.invalidCount} 筆；有佐證且本機標記已覆核 ${fmt(s.reviewedTotal)} tCO₂e。資料性質與係數性質須分別判讀。</p></section>
+ <section><h3>三、缺口與待處理事項</h3>${r.findings.length?`<ul>${r.findings.map(f=>`<li>${escape(f.label)}：${f.count} ${f.code==='no-records'?'項':'筆／項'}</li>`).join('')}</ul>`:'<p>目前自動檢查未發現上述缺口，仍需人工核對活動完整性、氣體涵蓋、係數適用性及佐證。</p>'}<p>檢核只檢查輸入資料，不能證明所有場址與排放源已完整蒐集，也不代表符合 ISO、GHG Protocol 完整報告或法定申報要求。</p></section>
+ <section><h3>四、排放源辨識與排除依據</h3><p>以下為組織各場址綜合辨識紀錄。四類直接排放為教學整理，範疇三依15類框架逐項評估；不是重大性門檻或合規判定。紀錄筆數不代表完整度，排除判斷亦不會自動扣除既有排放。</p><div class="table-wrap"><table><thead><tr><th>範疇／排放源</th><th>評估狀態</th><th>活動筆數</th><th>判斷依據與排除理由</th></tr></thead><tbody>${r.screening.map(x=>`<tr><td>${scope(x.scope)} / ${escape(x.name)}</td><td>${x.stale?'待重新評估':statusText[x.status]}</td><td>${x.count}</td><td>${escape(x.reason||'待填寫')}${x.stale?'<br>組織、年度、地區、控制法或場址已變更，原判斷待確認。':''}</td></tr>`).join('')}</tbody></table></div></section>
+ <section><h3>五、逐筆計算與追溯</h3><p>公式：活動量依單位換算後 × 適用係數 kgCO₂e／活動單位 ÷ 1,000。係數已以CO₂e表達，不再次乘GWP；報表保留原始活動單位與係數版本。未計算保留缺漏原因，不以0代替。</p><div class="table-wrap"><table><thead><tr><th>月份／場址／來源</th><th>換算與計算式</th><th>佐證與資料品質</th></tr></thead><tbody>${rows||'<tr><td colspan="3">尚無活動資料</td></tr>'}</tbody></table></div></section>
+ <section><h3>六、使用係數與來源版本</h3>${r.usedFactors.length?`<ul>${r.usedFactors.map(f=>`<li><strong>${escape(f.name)}</strong>：${num(f.value)} kgCO₂e/${escape(f.unit)}；${f.year} / ${escape(f.region)} / ${scope(f.scope)}；${{official:'官方',custom:'自訂',demo:'示範'}[f.kind]}。<br>${escape(f.version)}<br>${safeLink(f.source)}</li>`).join('')}</ul>`:'<p>尚無活動紀錄引用係數。</p>'}<p>係數來源文字可追溯，不等於平台已驗證來源適用性。氣體範圍與GWP版本依來源文件另核對；範疇二未實作市場／地點基礎雙軌報告或綠電扣抵。</p></section>
+ <section><h3>七、改善追蹤與管理意涵</h3>${state.actions.length?`<ul>${state.actions.map(a=>`<li><strong>${escape(a.title)}</strong> — ${{open:'待處理',progress:'進行中',done:'已完成'}[a.status]}<br>負責：${escape(a.owner||'待指定')}；期限：${escape(a.due||'待指定')}；對象：${escape(a.supplier||'內部')}<br>${escape(a.notes)}</li>`).join('')}</ul>`:'<p>尚無改善事項；可將資料缺口轉成指定負責人與期限的待辦。</p>'}<p>已計算資料中，範疇二占 ${s.total?fmt(s.byScope['2']/s.total*100,1):'0.0'}%；這是目前清冊的結構推算，不能推定完整組織熱點。節能與減碳成果需另有比較期間、基準及量測佐證，不由本工具自動認定。</p></section>
+ <section><h3>八、方法來源與使用限制</h3><ul><li>${safeLink('https://ghgprotocol.org/corporate-standard','GHG Protocol Corporate Standard')}</li><li>${safeLink('https://ghgprotocol.org/corporate-value-chain-scope-3-standard','GHG Protocol Scope 3 Standard')}</li><li>公司研究僅為延伸背景，不是本盤查的實際活動數據或供應商查證。</li></ul><p>本報告供課堂展示及內部整理，非正式查證聲明。資料來自目前瀏覽器，原始憑證未上傳；JSON備份可編輯，本機操作紀錄非防竄改稽核軌跡。請定期另存完整JSON。</p></section></article>`;
+}
+const REPORT_CSS=`*{box-sizing:border-box}body{font:14px/1.85 Arial,"Microsoft JhengHei",sans-serif;color:#111;background:#fff;max-width:1100px;margin:40px auto;padding:0 26px}h1,h2{font-size:26px;line-height:1.5}h3{font-size:19px;margin:34px 0 14px}section{margin:30px 0}header{border-bottom:2px solid #111;padding-bottom:20px}.eyebrow{font-size:11px;letter-spacing:.15em}.report-disclaimer{border-left:2px solid #111;background:#f3f3f3;padding:16px}.report-facts{display:grid;grid-template-columns:150px 1fr;gap:12px 20px}.report-facts dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}dt{color:#555}table{border-collapse:collapse;width:100%;min-width:650px;font-size:12px}td,th{border-bottom:1px solid #ccc;padding:12px;vertical-align:top;text-align:left;overflow-wrap:anywhere}th{background:#f4f4f4;border-top:1px solid #111}.table-wrap{overflow:auto}li{margin:14px 0}a{color:#111;overflow-wrap:anywhere}small{font-size:11px;color:#555}p{margin:12px 0}li,td{white-space:pre-wrap}.report-toolbar{display:flex;gap:20px;border-bottom:1px solid #111;padding-bottom:20px}button{font:inherit;padding:8px 18px;background:#111;color:#fff;border:1px solid #111;cursor:pointer}@media(max-width:600px){body{margin:24px 0;padding:0 20px}.report-facts{grid-template-columns:1fr;gap:5px}.report-facts dd{margin-bottom:15px}}@media print{body{max-width:none;margin:0;padding:0;font-size:11px}.report-toolbar{display:none}.table-wrap{overflow:visible}table{min-width:0;font-size:9px}td,th{padding:7px}h3{break-after:avoid}tr{break-inside:avoid}a{color:#000}.report-disclaimer{background:#fff}}`;
+function reportHTML(state){return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(state.project.organization)} ${state.project.year} 盤查成果</title><style>${REPORT_CSS}</style></head><body><div class="report-toolbar">CARBON / 盤查成果報告 · 可使用瀏覽器列印或另存PDF</div>${renderReport(state)}</body></html>`;}
+const api={CATALOG,categories,sourceOptions,sourceName,contextKey,buildReview,renderReport,reportHTML,formula,escape,statusText};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;root.InventoryReport=api;
+})(globalThis);
