@@ -1,0 +1,21 @@
+(function(root){
+'use strict';
+const url='https://www.wiwynn.com/hubfs/ESG/2026/files/Wiwynn_Sustainability_Report_ZH.pdf';
+const meta={id:'wiwynn-2025-public-v1',company:'緯穎科技服務股份有限公司',year:2025,title:'緯穎科技2025永續報告書',url,checkedOn:'2026-12-03',published:'2026年8月',sha256:'36d75fd5553fc253e7654b76fb125021cbbf2f4c9c5776294f1ea34f02a322af',boundary:'範疇一、二為緯穎科技納入合併財務報告之所有子（孫）公司，依報告採營運控制權；範疇三為報告所列15類價值鏈揭露。',period:'2025-01-01 至 2025-12-31；年度公開揭露值，不拆造成月資料。',scope2:{location:92134.8771,market:17268.2193},scope1Total:1093.4796,scope3ReportedTotal:20961286.80,scope3DetailedSum:20961286.79,
+ scope3Categories:[
+ [1,'購買的產品和服務',3743162.47,'數值揭露'],[2,'資本產品',109159.93,'數值揭露'],[3,'與燃料和能源有關的活動',20912.69,'數值揭露'],[4,'上游的運輸和配送',310746.36,'數值揭露'],[5,'運營中產生的廢物',1809.56,'數值揭露'],[6,'商務旅行',2459.32,'數值揭露'],[7,'員工通勤',13798.67,'數值揭露'],[8,'上游租賃資產',null,'原報告註3：已計算在範疇1及範疇2中，不重複計算。'],[9,'下游運輸和配送',106837.55,'數值揭露'],[10,'售出產品的加工',null,'原報告註4：未有相關營運活動。'],[11,'售出產品的使用',16644476.79,'數值揭露'],[12,'售出產品的最終處理',6728.94,'數值揭露'],[13,'下游租賃資產',null,'原報告註4：未有相關營運活動。'],[14,'特許經營',null,'原報告註4：未有相關營運活動。'],[15,'投資',1194.51,'數值揭露']].map(([category,name,value,note])=>({category,name,value,note,page:78})),
+ gases:[['CO₂',1056.7122],['CH₄',10.7617],['N₂O',2.1307],['NF₃',0],['HFCs',23.8750],['PFCs',0],['SF₆',0]],
+ actions:[{id:'wiwynn-re2025',title:'2025全球再生電力使用比例80.90%',notes:'公司報告已揭露的年度結果；本平台未另外量測，也不推算額外減碳量。'},{id:'wiwynn-edge2025',title:'墨西哥廠2025年取得EDGE ADVANCED認證',notes:'報告第150頁揭露該認證可節省36%能源消耗；這是報告所載認證效益，不是平台測得的年度實際減量。'},{id:'wiwynn-process2025',title:'製程改善與降低機櫃測試閒置耗電',notes:'公司第150頁列示全球低耗電PCBA生產新線及減少機櫃產品測試閒置耗電。來源未列逐項節電量，本平台不補造數字。'}]
+};
+function create(){
+ const facility='緯穎合併財報子公司（報告邊界）';
+ const project={organization:meta.company,year:2025,region:'GLOBAL',boundary:'operational',facilities:[facility],purpose:'以官方公開揭露值建立可追溯的真實企業年度盤查資料案例。',boundaryNotes:meta.boundary,periodNotes:meta.period,datasetId:meta.id,scope2Basis:'location'};
+ const records=[['fixed','固定燃燒',645.4117,'1',77],['mobile','移動燃燒',422.4240,'1',77],['process','製程排放',0,'1',77],['fugitive','逸散排放',25.6439,'1',77],['energy-total','範疇二地區基準合計',meta.scope2.location,'2',77],['','範疇三公司揭露合計',meta.scope3ReportedTotal,'3',78]].map(([sourceType,title,quantity,scope,page],i)=>({id:i===4?'wiwynn-2025-s2':'wiwynn-2025-'+(i+1),mode:'reported',includeInTotals:true,title,facility,scope,sourceType,category:'',date:'2025',quantity,unit:'tCO2e',factorId:'',evidence:'WYW2025-P'+page+'-ROW'+(i+1),quality:'disclosed',status:'reviewed',supplier:'',allocationNote:'公司年度範疇揭露值；不是單一供應商或採購批次的分攤資料。',notes:scope==='3'?'採第78／150頁兩位小數合計；15類分項另呈現，不再次加總入帳。':'直接登錄公司已揭露排放量，未反推或捏造活動量、排放係數。',sourceUrl:url,sourceTitle:meta.title,sourcePage:'PDF／印刷第'+page+'頁',basis:scope==='2'?'location':''}));
+ const actions=meta.actions.map(a=>({...a,mode:'published',status:'published',owner:'',supplier:'',due:'',sourceUrl:url,sourceTitle:meta.title,sourcePage:'PDF／印刷第150頁'}));
+ return {schema:1,project,records,factors:[],actions,screening:[],log:[]};
+}
+function setBasis(state,basis){if(!['location','market'].includes(basis))throw new Error('不支援的範疇二基準');const row=state.records.find(r=>r.id==='wiwynn-2025-s2');if(!row)throw new Error('未找到官方範疇二紀錄');state.project.scope2Basis=basis;Object.assign(row,create().records.find(r=>r.id==='wiwynn-2025-s2'));row.quantity=meta.scope2[basis];row.basis=basis;row.title='範疇二'+(basis==='location'?'地區':'市場')+'基準合計';}
+function validIdentity(state){const p=state.project,e=create().project;return p.datasetId===meta.id&&['organization','year','region','boundary'].every(k=>p[k]===e[k])&&JSON.stringify(p.facilities)===JSON.stringify(e.facilities);}
+function matches(state){const expected=create();setBasis(expected,state.project.scope2Basis||'location');return state.project.organization===expected.project.organization&&state.project.year===2025&&state.records.filter(r=>r.includeInTotals!==false).length===6&&expected.records.every(e=>{const r=state.records.find(x=>x.id===e.id&&x.includeInTotals!==false);return r&&['quantity','unit','date','scope','basis','sourceUrl','sourceTitle','sourcePage','mode','title','sourceType','facility','quality'].every(k=>r[k]===e[k]);});}
+const api={meta,create,setBasis,matches,validIdentity};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.PublicCase=api;
+})(globalThis);

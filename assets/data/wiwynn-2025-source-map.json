@@ -1,0 +1,173 @@
+{
+  "id": "wiwynn-2025-public-v1",
+  "company": "緯穎科技服務股份有限公司",
+  "year": 2025,
+  "title": "緯穎科技2025永續報告書",
+  "url": "https://www.wiwynn.com/hubfs/ESG/2026/files/Wiwynn_Sustainability_Report_ZH.pdf",
+  "checkedOn": "2026-12-03",
+  "published": "2026年8月",
+  "sha256": "36d75fd5553fc253e7654b76fb125021cbbf2f4c9c5776294f1ea34f02a322af",
+  "boundary": "範疇一、二為緯穎科技納入合併財務報告之所有子（孫）公司，依報告採營運控制權；範疇三為報告所列15類價值鏈揭露。",
+  "period": "2025-01-01 至 2025-12-31；年度公開揭露值，不拆造成月資料。",
+  "scope2": {
+    "location": 92134.8771,
+    "market": 17268.2193
+  },
+  "scope1Total": 1093.4796,
+  "scope3ReportedTotal": 20961286.8,
+  "scope3DetailedSum": 20961286.79,
+  "scope3Categories": [
+    {
+      "category": 1,
+      "name": "購買的產品和服務",
+      "value": 3743162.47,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 2,
+      "name": "資本產品",
+      "value": 109159.93,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 3,
+      "name": "與燃料和能源有關的活動",
+      "value": 20912.69,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 4,
+      "name": "上游的運輸和配送",
+      "value": 310746.36,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 5,
+      "name": "運營中產生的廢物",
+      "value": 1809.56,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 6,
+      "name": "商務旅行",
+      "value": 2459.32,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 7,
+      "name": "員工通勤",
+      "value": 13798.67,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 8,
+      "name": "上游租賃資產",
+      "value": null,
+      "note": "原報告註3：已計算在範疇1及範疇2中，不重複計算。",
+      "page": 78
+    },
+    {
+      "category": 9,
+      "name": "下游運輸和配送",
+      "value": 106837.55,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 10,
+      "name": "售出產品的加工",
+      "value": null,
+      "note": "原報告註4：未有相關營運活動。",
+      "page": 78
+    },
+    {
+      "category": 11,
+      "name": "售出產品的使用",
+      "value": 16644476.79,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 12,
+      "name": "售出產品的最終處理",
+      "value": 6728.94,
+      "note": "數值揭露",
+      "page": 78
+    },
+    {
+      "category": 13,
+      "name": "下游租賃資產",
+      "value": null,
+      "note": "原報告註4：未有相關營運活動。",
+      "page": 78
+    },
+    {
+      "category": 14,
+      "name": "特許經營",
+      "value": null,
+      "note": "原報告註4：未有相關營運活動。",
+      "page": 78
+    },
+    {
+      "category": 15,
+      "name": "投資",
+      "value": 1194.51,
+      "note": "數值揭露",
+      "page": 78
+    }
+  ],
+  "gases": [
+    [
+      "CO₂",
+      1056.7122
+    ],
+    [
+      "CH₄",
+      10.7617
+    ],
+    [
+      "N₂O",
+      2.1307
+    ],
+    [
+      "NF₃",
+      0
+    ],
+    [
+      "HFCs",
+      23.875
+    ],
+    [
+      "PFCs",
+      0
+    ],
+    [
+      "SF₆",
+      0
+    ]
+  ],
+  "actions": [
+    {
+      "id": "wiwynn-re2025",
+      "title": "2025全球再生電力使用比例80.90%",
+      "notes": "公司報告已揭露的年度結果；本平台未另外量測，也不推算額外減碳量。"
+    },
+    {
+      "id": "wiwynn-edge2025",
+      "title": "墨西哥廠2025年取得EDGE ADVANCED認證",
+      "notes": "報告第150頁揭露該認證可節省36%能源消耗；這是報告所載認證效益，不是平台測得的年度實際減量。"
+    },
+    {
+      "id": "wiwynn-process2025",
+      "title": "製程改善與降低機櫃測試閒置耗電",
+      "notes": "公司第150頁列示全球低耗電PCBA生產新線及減少機櫃產品測試閒置耗電。來源未列逐項節電量，本平台不補造數字。"
+    }
+  ]
+}
